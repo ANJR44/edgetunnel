@@ -1,7 +1,7 @@
 name: Upstream Sync
 
 permissions:
-  contents: write
+  contents: read
 
 on:
   schedule:
@@ -15,11 +15,21 @@ jobs:
     if: ${{ github.event.repository.fork }}
 
     steps:
+      - name: Validate upstream sync token
+        env:
+          UPSTREAM_SYNC_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
+        run: |
+          if [ -z "$UPSTREAM_SYNC_TOKEN" ]; then
+            echo "::error::Set the UPSTREAM_SYNC_TOKEN repository secret with contents:write and workflows:write permissions."
+            exit 1
+          fi
+
       - name: Checkout target repo
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
           ref: main
+          token: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
 
       - name: Sync upstream changes
         run: |
